@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { Component, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, BellOff, Gift } from 'lucide-react'
@@ -121,4 +121,23 @@ export function Sleigh() {
   }, [])
   if (!flight) return null
   return <div key={flight} aria-hidden className="sleigh">🦌🦌🦌🛷🎅<span className="text-base">✨✨</span></div>
+}
+
+/** If anything unexpected breaks a page, show a friendly reload card instead of a blank screen. */
+export class CrashGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <div className="relative z-10 mx-auto max-w-md p-6 pt-24 text-center">
+        <div className="card p-6">
+          <p className="text-4xl">🎅</p>
+          <h1 className="h-display mt-2 text-2xl">Oops, Santa tripped over a reindeer</h1>
+          <p className="mt-2 text-sm text-snow/70">Nothing is lost: your seat, wishlist and match are safe. Reload to carry on.</p>
+          <button className="btn-gold mt-4" onClick={() => location.reload()}>Reload</button>
+        </div>
+      </div>
+    )
+  }
 }

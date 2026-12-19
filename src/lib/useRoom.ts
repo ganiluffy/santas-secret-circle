@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ensureSession, rpc, supabase, type Participant, type Room, type RoomPreview, type WishItem } from './supabase'
+import { ensureSession, onWake, rpc, supabase, type Participant, type Room, type RoomPreview, type WishItem } from './supabase'
 import { sleigh, toast } from '../components/ui'
 import { jingle } from './sound'
 
@@ -50,7 +50,8 @@ export function useRoom(code: string) {
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null
-    let cancelled = false
+    let cancelled = false, roomId: string | null = null
+    const offWake = onWake(() => { if (roomId) reload(roomId) }) // catch up after sleep / network change
     ;(async () => {
       try {
         const preview = await rpc<RoomPreview | null>('get_room_preview', { p_code: code })
@@ -59,6 +60,7 @@ export function useRoom(code: string) {
         if (!preview.is_member) return setState('not-member')
         await reload(preview.id)
         const id = preview.id
+        roomId = id
         channel = supabase.channel(`room:${id}`)
           .on('postgres_changes', { event: '*', schema: 'public', table: 'participants', filter: `room_id=eq.${id}` }, () => reload(id))
           .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${id}` }, () => reload(id))
@@ -71,7 +73,7 @@ export function useRoom(code: string) {
         if (!cancelled) setError((e as Error).message)
       }
     })()
-    return () => { cancelled = true; if (channel) supabase.removeChannel(channel) }
+    return () => { cancelled = true; offWake(); if (channel) supabase.removeChannel(channel) }
   }, [code, reload])
 
   return { room, people, me, wishes, state, error, live, reload: () => room && reload(room.id) }

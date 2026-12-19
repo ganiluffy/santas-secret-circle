@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Send } from 'lucide-react'
-import { rpc, supabase, type Assignment, type Participant, type Room } from '../lib/supabase'
+import { onWake, rpc, supabase, type Assignment, type Participant, type Room } from '../lib/supabase'
 import { chime } from '../lib/sound'
 import { fetchAssignment } from './GiftReveal'
 import { ErrorNote } from './ui'
@@ -20,7 +20,8 @@ function useMessages(table: 'messages' | 'santa_messages', col: 'room_id' | 'thr
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table, filter: `${col}=eq.${val}` },
         (p) => setMsgs((m) => (m.some((x) => x.id === p.new.id) ? m : [...m, p.new as Msg])))
       .subscribe((s) => { if (s === 'SUBSCRIBED') load() }) // (re)load on every (re)connect
-    return () => { alive = false; supabase.removeChannel(ch) }
+    const offWake = onWake(load)
+    return () => { alive = false; offWake(); supabase.removeChannel(ch) }
   }, [table, col, val])
   return msgs
 }

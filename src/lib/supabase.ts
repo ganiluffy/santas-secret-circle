@@ -60,6 +60,13 @@ export const SITE = import.meta.env.PROD ? 'https://santas-secret-circle.vercel.
 export const privateLink = (code: string, token: string) => `${SITE}/access/${code}#${token}`
 export const inviteLink = (code: string) => `${SITE}/room/${code}` // non-members are sent on to /join
 
+/** Runs fn when the app is back on screen or the network returns: phones silently drop live connections while asleep. */
+export function onWake(fn: () => void) {
+  const seen = () => { if (!document.hidden) fn() }
+  document.addEventListener('visibilitychange', seen); addEventListener('online', fn)
+  return () => { document.removeEventListener('visibilitychange', seen); removeEventListener('online', fn) }
+}
+
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
 export const fmtDate = (d: string) =>
   new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
