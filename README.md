@@ -102,11 +102,3 @@ no-reciprocal checks, repeat reveals, post-draw locks, token guessing and device
 Get-Content tests/draw_distribution.sql | docker exec -i supabase_db_santas-secret-circle psql -U postgres
 ```
 600 draws of a 4-person room; all 6 possible cycles should appear roughly uniformly.
-
-## Build status
-
-- [x] Phase 1 — core: rooms, joining, sessions, secure draw, private reveal, live circle
-- [x] Phase 2 — wishlists, shopping links (Amazon/Flipkart/Meesho/Myntra), gift progress dashboard
-- [x] Phase 3 — group chat, anonymous Santa chat (both directions)
-- [x] Phase 4 — sleigh flyovers, synthesised Jingle Bells music & chimes, installable PWA
-- [ ] Phase 5 — deployment (Supabase + Vercel) and production verification
