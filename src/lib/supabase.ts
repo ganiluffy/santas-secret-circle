@@ -71,3 +71,14 @@ export const SHOPS: [string, (s: string) => string][] = [
   ['Meesho', (s) => `https://www.meesho.com/search?q=${q(s)}`],
   ['Myntra', (s) => `https://www.myntra.com/${q(s.trim().toLowerCase().replace(/\s+/g, '-'))}`],
 ]
+// Shown behind "More stores". Each search URL was checked by hand (Dec 2026).
+export const MORE_SHOPS: [string, (s: string) => string][] = [
+  ['Ajio 👗', (s) => `https://www.ajio.com/search/?text=${q(s)}`],
+  ['Nykaa 💄', (s) => `https://www.nykaa.com/search/result/?q=${q(s)}`],
+  ['Snapdeal', (s) => `https://www.snapdeal.com/search?keyword=${q(s)}`],
+  ['JioMart', (s) => `https://www.jiomart.com/search/${q(s)}`],
+  ['FNP 💐', (s) => `https://www.fnp.com/search?q=${q(s)}`],
+  ['IGP 🎁', (s) => `https://www.igp.com/search?q=${q(s)}`],
+  ['Blinkit ⚡', (s) => `https://blinkit.com/s/?q=${q(s)}`],
+  ['Zepto ⚡', (s) => `https://www.zepto.com/search?query=${q(s)}`],
+]

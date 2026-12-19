@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { CalendarDays, Copy, Crown, Gift, IndianRupee, KeyRound, ListChecks, Lock, LogOut, MessageCircle, Share2, Shuffle, Unlock, UserMinus, Users, Settings } from 'lucide-react'
+import { CalendarDays, Copy, Crown, Gift, IndianRupee, KeyRound, ListChecks, Lock, LogOut, MessageCircle, QrCode, Share2, Shuffle, Unlock, UserMinus, Users, Settings } from 'lucide-react'
 import { fmtDate, inr, inviteLink, privateLink, rpc, tokens, type Participant, type Room, type WishItem } from '../lib/supabase'
 import { useRoom, type LiveState } from '../lib/useRoom'
 import { ErrorNote, Header, Spinner, toast } from '../components/ui'
@@ -9,6 +9,7 @@ import Mission, { GIFT_STEPS } from '../components/GiftReveal'
 import Wishlist from '../components/Wishlist'
 import ChatTab from '../components/Chat'
 import { RoomFields, roomArgs, validateBudget } from './CreateRoom'
+import { renderSVG } from 'uqr'
 
 const TABS = [
   { key: 'circle', label: 'Circle', icon: Users },
@@ -90,10 +91,15 @@ function Circle({ room, people, me, wishes }: { room: Room; people: Participant[
     if (!confirm(`Start the Secret Santa draw for ${people.length} people?\n\nThis happens once and cannot be undone.`)) return
     act(() => rpc('start_draw', { p_room: room.id }), '✨ The Christmas magic is officially in motion!')
   }
-  const share = () => {
-    const text = `🎅 Join our Secret Santa "${room.name}" on Santa's Secret Circle! Budget ${inr(room.budget)}, exchange on ${fmtDate(room.exchange_date)}.\n\n👉 ${inviteLink(room.code)}\n🔑 Room code: ${room.code}`
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
+  const invite = `🎅 Join our Secret Santa "${room.name}" on Santa's Secret Circle! Budget ${inr(room.budget)}, exchange on ${fmtDate(room.exchange_date)}.\n\n👉 ${inviteLink(room.code)}\n🔑 Room code: ${room.code}`
+  const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(invite)}`, '_blank', 'noopener')
+  // Phone's own share sheet (Instagram, Telegram, SMS, Gmail…); falls back to copying the message.
+  const share = async () => {
+    if (!navigator.share) return copy(invite, 'Invite message')
+    try { await navigator.share({ title: room.name, text: invite }) }
+    catch (e) { if ((e as Error).name !== 'AbortError') copy(invite, 'Invite message') }
   }
+  const qr = `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(inviteLink(room.code), { border: 2, blackColor: '#3a1d24', whiteColor: '#ffffff' }))}`
 
   return (
     <div className="grid gap-4">
@@ -137,17 +143,27 @@ function Circle({ room, people, me, wishes }: { room: Room; people: Participant[
           <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3">
             <div>
               <p className="text-xs uppercase tracking-widest text-snow/60">Room code</p>
-              <p className="h-display text-3xl tracking-[0.25em] text-gold-deep">{room.code}</p>
+              <p className="h-display text-2xl tracking-[0.2em] text-gold-deep sm:text-3xl sm:tracking-[0.25em]">{room.code}</p>
             </div>
-            <button className="btn-ghost" onClick={() => copy(room.code, 'Room code')}><Copy className="h-4 w-4" />Copy code</button>
+            <button className="btn-ghost shrink-0 px-4" onClick={() => copy(room.code, 'Room code')}><Copy className="h-4 w-4" />Copy</button>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input readOnly value={inviteLink(room.code)} className="input text-sm" onFocus={(e) => e.target.select()} aria-label="Invitation link" />
-            <div className="flex gap-2">
-              <button className="btn-ghost flex-1" onClick={() => copy(inviteLink(room.code), 'Invite link')}><Copy className="h-4 w-4" />Copy</button>
-              <button className="btn-berry flex-1" onClick={share}><Share2 className="h-4 w-4" />WhatsApp</button>
-            </div>
+            <button className="btn-ghost shrink-0" onClick={() => copy(inviteLink(room.code), 'Invite link')}><Copy className="h-4 w-4" />Copy link</button>
           </div>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button className="btn-berry" onClick={whatsapp}><MessageCircle className="h-4 w-4" />WhatsApp</button>
+            <button className="btn-gold" onClick={share}><Share2 className="h-4 w-4" />Share to any app</button>
+          </div>
+          <details className="group mt-3 rounded-xl bg-mist">
+            <summary className="flex cursor-pointer list-none items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-gold-deep">
+              <QrCode className="h-4 w-4" />Show QR code to scan <span className="transition group-open:rotate-180">▾</span>
+            </summary>
+            <div className="flex flex-col items-center gap-2 px-4 pb-4">
+              <img src={qr} alt={`QR code for joining room ${room.code}`} className="h-52 w-52 rounded-xl shadow-md" />
+              <p className="text-center text-xs text-snow/60">Friends scan this with their phone camera to join. Long-press to save it.</p>
+            </div>
+          </details>
         </section>
       )}
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ExternalLink, ShoppingBag, Sparkles } from 'lucide-react'
-import { inr, rpc, SHOPS, type Assignment, type GiftStatus, type Participant, type Room, type WishItem } from '../lib/supabase'
+import { inr, MORE_SHOPS, rpc, SHOPS, type Assignment, type GiftStatus, type Participant, type Room, type WishItem } from '../lib/supabase'
 import { jingle } from '../lib/sound'
 import { ErrorNote, toast } from './ui'
 
@@ -20,14 +20,22 @@ export const GIFT_STEPS: { key: GiftStatus; label: string }[] = [
   { key: 'wrapped', label: '🎀 Wrapped' }, { key: 'given', label: '🎁 Given' },
 ]
 
+const chip = 'rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-medium hover:border-gold hover:text-gold-deep'
+const links = (shops: typeof SHOPS, query: string) => shops.map(([name, url]) => (
+  <a key={name} href={url(query)} target="_blank" rel="noopener noreferrer" className={chip}>{name}</a>
+))
+
 export function ShopLinks({ query }: { query: string }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {SHOPS.map(([name, url]) => (
-        <a key={name} href={url(query)} target="_blank" rel="noopener noreferrer"
-          className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-medium hover:border-gold hover:text-gold-deep">{name}</a>
-      ))}
-    </div>
+    <details className="group">
+      <summary className="flex list-none flex-wrap gap-2 [&::-webkit-details-marker]:hidden">
+        {links(SHOPS, query)}
+        <span className={`${chip} cursor-pointer text-gold-deep`}>
+          <span className="group-open:hidden">+ {MORE_SHOPS.length} more stores</span><span className="hidden group-open:inline">− fewer</span>
+        </span>
+      </summary>
+      <div className="mt-2 flex flex-wrap gap-2">{links(MORE_SHOPS, query)}</div>
+    </details>
   )
 }
 
