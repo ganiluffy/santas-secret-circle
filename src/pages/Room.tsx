@@ -91,7 +91,7 @@ function Circle({ room, people, me, wishes }: { room: Room; people: Participant[
     act(() => rpc('start_draw', { p_room: room.id }), '✨ The Christmas magic is officially in motion!')
   }
   const share = () => {
-    const text = `🎅 Join our Secret Santa "${room.name}" on Santa's Secret Circle! Budget ${inr(room.budget)}, exchange on ${fmtDate(room.exchange_date)}.\n${inviteLink(room.code)}`
+    const text = `🎅 Join our Secret Santa "${room.name}" on Santa's Secret Circle! Budget ${inr(room.budget)}, exchange on ${fmtDate(room.exchange_date)}.\n\n👉 ${inviteLink(room.code)}\n🔑 Room code: ${room.code}`
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
   }
 
@@ -133,7 +133,14 @@ function Circle({ room, people, me, wishes }: { room: Room; people: Participant[
       {!drawn && (
         <section className="card p-5 sm:p-7">
           <h2 className="h-display mb-1 text-xl">Invite friends</h2>
-          <p className="mb-3 text-sm text-snow/60">Share this link — friends only need their name to join.</p>
+          <p className="mb-3 text-sm text-snow/60">Share the link, or the room code — friends only need their name to join.</p>
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-snow/60">Room code</p>
+              <p className="h-display text-3xl tracking-[0.25em] text-gold-deep">{room.code}</p>
+            </div>
+            <button className="btn-ghost" onClick={() => copy(room.code, 'Room code')}><Copy className="h-4 w-4" />Copy code</button>
+          </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input readOnly value={inviteLink(room.code)} className="input text-sm" onFocus={(e) => e.target.select()} aria-label="Invitation link" />
             <div className="flex gap-2">

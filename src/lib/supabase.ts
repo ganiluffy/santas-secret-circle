@@ -55,8 +55,10 @@ export const tokens = {
   set: (code: string, t: string) => localStorage.setItem(TOKENS, JSON.stringify({ ...tokens.all(), [code]: t })),
 }
 // Token travels in the #fragment, which browsers never send to servers.
-export const privateLink = (code: string, token: string) => `${location.origin}/access/${code}#${token}`
-export const inviteLink = (code: string) => `${location.origin}/join/${code}`
+// Always share the public address: Vercel's per-deployment URLs ask friends to log in to Vercel.
+export const SITE = import.meta.env.PROD ? 'https://santas-secret-circle.vercel.app' : location.origin
+export const privateLink = (code: string, token: string) => `${SITE}/access/${code}#${token}`
+export const inviteLink = (code: string) => `${SITE}/room/${code}` // non-members are sent on to /join
 
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
 export const fmtDate = (d: string) =>
