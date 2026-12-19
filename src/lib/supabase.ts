@@ -32,7 +32,9 @@ export function ensureSession(): Promise<string> {
     const { data } = await supabase.auth.getSession()
     if (data.session) return data.session.user.id
     const { data: d, error } = await supabase.auth.signInAnonymously()
-    if (error) throw new Error('Could not start a session: ' + error.message)
+    if (error) throw new Error(error.code === 'over_request_rate_limit'
+      ? '🦌 Too many elves joined from this network in the last hour. Try again in a little while, or switch to mobile data.'
+      : 'Could not start a session: ' + error.message)
     return d.user!.id
   })().catch((e) => { pending = null; throw e })
   return pending
