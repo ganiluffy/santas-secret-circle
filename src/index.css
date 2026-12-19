@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Light candy-cane theme: cream paper, cranberry red, warm gold. `snow` is the ink colour. */
+  --color-cream: #fdf8f2;
+  --color-mist: #f8eee4;
+  --color-forest: #3a1d24; /* text on gold */
+  --color-berry: #a3243a;
+  --color-berry-light: #d0435b;
+  --color-gold: #e3b452;
+  --color-gold-light: #f7dc9a;
+  --color-gold-deep: #9a6a0f; /* gold for text: readable on white */
+  --color-snow: #2d1b22;
+}
+
+html { -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+body {
+  @apply font-sans text-snow antialiased min-h-dvh;
+  background:
+    radial-gradient(1100px 560px at 50% -12%, #fde3e3 0%, transparent 62%),
+    radial-gradient(800px 500px at 100% 100%, #fbe9c8 0%, transparent 55%),
+    radial-gradient(700px 500px at 0% 70%, #fdeef0 0%, transparent 55%),
+    var(--color-cream);
+  background-attachment: fixed;
+}
+
+@utility card { @apply rounded-2xl border border-black/5 bg-white/80 backdrop-blur-md shadow-lg shadow-berry/5; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none min-h-12 cursor-pointer hover:-translate-y-0.5 hover:shadow-xl; }
+@utility btn-gold { @apply btn bg-gradient-to-b from-gold-light to-gold text-forest shadow-lg shadow-gold/30 hover:brightness-105; }
+@utility btn-berry { @apply btn bg-gradient-to-b from-berry-light to-berry text-white shadow-lg shadow-berry/30 hover:brightness-110; }
+@utility btn-ghost { @apply btn border border-black/10 bg-white hover:border-berry/30 hover:bg-mist; }
+@utility input { @apply w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-snow placeholder:text-snow/40 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30 min-h-12; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-snow/75; }
+@utility h-display { @apply font-display font-bold tracking-tight; }
+@utility glow-text { text-shadow: 0 4px 18px rgb(227 180 82 / 0.45); }
+
+/* ── Fairy lights ── */
+.light { animation: twinkle 1.6s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .35; filter: brightness(.8); } to { opacity: 1; filter: brightness(1.4); } }
+
+/* ── Santa's sleigh ── */
+.sleigh {
+  position: fixed; top: 9vh; left: 100vw; z-index: 40; pointer-events: none; white-space: nowrap;
+  font-size: 2rem; filter: drop-shadow(0 0 10px rgb(243 213 139 / .6));
+  animation: sleigh-fly 9s ease-in-out forwards;
+}
+@keyframes sleigh-fly {
+  0%   { transform: translate(0, 4vh) rotate(-4deg); }
+  50%  { transform: translate(-65vw, -2vh) rotate(2deg); }
+  100% { transform: translate(calc(-100vw - 110%), 3vh) rotate(-3deg); }
+}
+
+/* ── Background sky: moon + Santa looping behind the page ── */
+.moon {
+  position: absolute; top: 7vh; right: 8vw; width: 70px; height: 70px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffaf0, #f7e3b0 60%, #efd08a);
+  box-shadow: 0 0 60px 20px rgb(247 220 154 / .45);
+}
+.sky-sleigh {
+  position: absolute; top: 16vh; left: 0; white-space: nowrap; font-size: 1.7rem; opacity: .55;
+  filter: drop-shadow(0 2px 6px rgb(163 36 58 / .2));
+  animation: sky-fly 30s linear infinite; animation-delay: -6s;
+}
+.sky-sleigh > span { display: inline-block; animation: sky-bob 2.4s ease-in-out infinite alternate; }
+.sky-trail { display: inline-block; animation: twinkle .7s ease-in-out infinite alternate; }
+@keyframes sky-fly {
+  0%   { transform: translate(105vw, 6vh); }
+  50%  { transform: translate(40vw, -4vh); }
+  100% { transform: translate(-30vw, 8vh); }
+}
+@keyframes sky-bob { from { transform: translateY(-6px) rotate(-3deg); } to { transform: translateY(6px) rotate(3deg); } }
+
+/* ── The hole Santa climbs through ── */
+.ceiling-hole {
+  position: absolute; top: -14px; width: 110px; height: 40px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, #1f0f13 45%, #4a2a22 62%, #8a6248 70%, transparent 72%);
+  box-shadow: 0 6px 14px rgb(58 29 36 / .25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light, .sky-sleigh, .sky-sleigh > span { animation: none !important; }
+  .sleigh, .sky-sleigh { display: none; }
+}
+
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
