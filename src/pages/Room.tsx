@@ -91,7 +91,7 @@ function Circle({ room, people, me, wishes }: { room: Room; people: Participant[
     if (!confirm(`Start the Secret Santa draw for ${people.length} people?\n\nThis happens once and cannot be undone.`)) return
     act(() => rpc('start_draw', { p_room: room.id }), '✨ The Christmas magic is officially in motion!')
   }
-  const invite = `🎅 Join our Secret Santa "${room.name}" on Santa's Secret Circle! Budget ${inr(room.budget)}, exchange on ${fmtDate(room.exchange_date)}.\n\n👉 ${inviteLink(room.code)}\n🔑 Room code: ${room.code}`
+  const invite = `🎅 Join our Secret Santa "${room.name}" on Santa's Secret Circle! Budget ${inr(room.budget)}, exchange on ${fmtDate(room.exchange_date)}.\n\n👉 ${inviteLink(room.code)}\n🔑 Room code: ${room.code}\n\n📲 Open it in Chrome or Safari and tap “Install” to keep it on your phone!`
   const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(invite)}`, '_blank', 'noopener')
   // Phone's own share sheet (Instagram, Telegram, SMS, Gmail…); falls back to copying the message.
   const share = async () => {

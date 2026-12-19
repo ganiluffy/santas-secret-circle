@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { Sleigh, Toaster } from './components/ui'
 import { PageMagic, SantaDrop, SkySanta, TouchSnow } from './components/Magic'
+import { InstallPrompt } from './components/Install'
 import Home from './pages/Home'
 import CreateRoom from './pages/CreateRoom'
 import JoinRoom from './pages/JoinRoom'
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
     <PageMagic />
     <Sleigh />
     <Toaster />
+    <InstallPrompt />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/create" element={<CreateRoom />} />
