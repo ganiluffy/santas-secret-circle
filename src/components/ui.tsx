@@ -99,18 +99,13 @@ export function ErrorNote({ error }: { error: string | null }) {
 }
 
 export function SoundToggle() {
+  // Music is on by default and starts on the first tap (see lib/sound); this just switches it off/on.
   const [on, setOn] = useState(soundOn)
-  useEffect(() => {
-    if (!on) return // browsers only allow audio after a tap, so resume music on the first one
-    const start = () => setSound(true)
-    window.addEventListener('pointerdown', start, { once: true })
-    return () => window.removeEventListener('pointerdown', start)
-  }, [])
   const flip = () => { setSound(!on); setOn(!on) }
   return (
-    <button onClick={flip} aria-pressed={on} aria-label={on ? 'Turn off music' : 'Turn on Christmas music'}
-      className="rounded-full border border-black/10 p-2 text-snow/70 hover:bg-mist hover:text-gold-deep">
-      {on ? <Bell className="h-4 w-4 text-gold-deep" /> : <BellOff className="h-4 w-4" />}
+    <button onClick={flip} aria-pressed={on} aria-label={on ? 'Turn off music' : 'Turn on Christmas music'} title={on ? 'Music on: tap to turn off' : 'Music off: tap to turn on'}
+      className={`rounded-full border p-2 transition hover:bg-mist ${on ? 'border-gold/50 text-gold-deep' : 'border-black/10 text-snow/50'}`}>
+      {on ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
     </button>
   )
 }
